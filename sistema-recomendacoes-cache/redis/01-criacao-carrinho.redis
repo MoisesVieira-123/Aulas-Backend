@@ -1,0 +1,10 @@
+cart:user:{id}
+
+cart:user:1
+
+
+# Criar carrinho do usuário 1
+
+HSET cart:user:1 101 2
+HSET cart:user:1 102 1
+HSET cart:user:1 103 3

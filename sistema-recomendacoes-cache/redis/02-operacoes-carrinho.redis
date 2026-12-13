@@ -1,0 +1,18 @@
+
+# Adicionar um produto ao carrinho
+HSET cart:user:1 104 1
+
+# Consultar o carrinho completo
+HGETALL cart:user:1
+
+# Consultar a quantidade de um produto específico
+HGET cart:user:1 101
+
+# Atualizar a quantidade de um produto
+HSET cart:user:1 101 5
+
+# Definir expiração de 24 horas
+EXPIRE cart:user:1 86400
+
+# Verificar o tempo restante de expiração
+TTL cart:user:1

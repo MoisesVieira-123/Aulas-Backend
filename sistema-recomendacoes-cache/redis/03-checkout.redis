@@ -1,0 +1,8 @@
+
+# Finalizar a compra e remover o carrinho do cache
+
+DEL cart:user:1
+
+# Verificar se o carrinho ainda existe
+
+EXISTS cart:user:1
