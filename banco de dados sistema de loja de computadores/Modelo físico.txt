@@ -1,0 +1,168 @@
+
+-- =============================================
+-- BANCO DE DADOS: LOJA DE COMPONENTES
+-- =============================================
+
+CREATE DATABASE loja_componentes_novo;
+
+-- 1. TABELA CLIENTE
+CREATE TABLE cliente (
+    id_cliente INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) UNIQUE,
+    telefone VARCHAR(20),
+    email VARCHAR(100)
+);
+
+
+-- 2. TABELA FUNCIONARIO
+CREATE TABLE funcionario (
+    id_funcionario INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) UNIQUE,
+    telefone VARCHAR(20),
+    cargo VARCHAR(50)
+);
+
+
+-- 3. TABELA CATEGORIA
+CREATE TABLE categoria (
+    id_categoria INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome_categoria VARCHAR(60) NOT NULL UNIQUE
+);
+
+
+-- 4. TABELA FORNECEDOR
+CREATE TABLE fornecedor (
+    id_fornecedor INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cnpj VARCHAR(18) UNIQUE,
+    telefone VARCHAR(20),
+    email VARCHAR(100)
+);
+
+
+-- 5. TABELA PRODUTO_LOJA
+CREATE TABLE produto_loja (
+    id_produto INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_categoria INTEGER NOT NULL,
+    nome_produto VARCHAR(100) NOT NULL,
+    marca VARCHAR(60),
+    modelo VARCHAR(100),
+    descricao TEXT,
+    valor NUMERIC(12,2) NOT NULL,
+
+    FOREIGN KEY (id_categoria)
+        REFERENCES categoria(id_categoria)
+);
+
+
+-- 6. TABELA PRODUTO_FORNECEDOR
+CREATE TABLE produto_fornecedor (
+    id_produto INTEGER NOT NULL,
+    id_fornecedor INTEGER NOT NULL,
+    valor_produto NUMERIC(12,2) NOT NULL,
+
+    PRIMARY KEY (id_produto, id_fornecedor),
+
+    FOREIGN KEY (id_produto)
+        REFERENCES produto_loja(id_produto),
+
+    FOREIGN KEY (id_fornecedor)
+        REFERENCES fornecedor(id_fornecedor)
+);
+
+
+-- 7. TABELA ESTOQUE
+CREATE TABLE estoque (
+    id_produto INTEGER NOT NULL,
+    quantidade INTEGER NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (id_produto),
+
+    FOREIGN KEY (id_produto)
+        REFERENCES produto_loja(id_produto),
+
+    CHECK (quantidade >= 0)
+);
+
+
+-- 8. TABELA COMPRA_CLIENTE (VENDA)
+CREATE TABLE compra_cliente (
+    id_compra_cliente INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_cliente INTEGER NOT NULL,
+    id_funcionario INTEGER NOT NULL,
+    data_compra TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id_cliente),
+
+    FOREIGN KEY (id_funcionario)
+        REFERENCES funcionario(id_funcionario)
+);
+
+
+-- 9. TABELA ITEM_VENDA
+CREATE TABLE item_venda (
+    id_item_venda INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_compra_cliente INTEGER NOT NULL,
+    id_produto INTEGER NOT NULL,
+    quantidade INTEGER NOT NULL CHECK (quantidade > 0),
+    valor_unitario NUMERIC(12,2) NOT NULL CHECK (valor_unitario >= 0),
+
+    FOREIGN KEY (id_compra_cliente)
+        REFERENCES compra_cliente(id_compra_cliente),
+
+    FOREIGN KEY (id_produto)
+        REFERENCES produto_loja(id_produto)
+);
+
+
+-- 10. TABELA COMPRA_LOJA (AQUISIÇÃO)
+CREATE TABLE compra_loja (
+    id_compra_loja INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_fornecedor INTEGER NOT NULL,
+    id_funcionario INTEGER NOT NULL,
+    data_compra TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_fornecedor)
+        REFERENCES fornecedor(id_fornecedor),
+
+    FOREIGN KEY (id_funcionario)
+        REFERENCES funcionario(id_funcionario)
+);
+
+
+-- 11. TABELA ITEM_COMPRA
+CREATE TABLE item_compra (
+    id_item_compra INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_compra_loja INTEGER NOT NULL,
+    id_produto INTEGER NOT NULL,
+    quantidade INTEGER NOT NULL CHECK (quantidade > 0),
+    valor_unitario NUMERIC(12,2) NOT NULL CHECK (valor_unitario >= 0),
+
+    FOREIGN KEY (id_compra_loja)
+        REFERENCES compra_loja(id_compra_loja),
+
+    FOREIGN KEY (id_produto)
+        REFERENCES produto_loja(id_produto)
+);
+
+
+
+INSERT INTO categoria (nome_categoria)
+VALUES
+    ('Processadores'),
+    ('Placas de vídeo'),
+    ('Memórias RAM'),
+    ('Placas-mãe'),
+    ('Armazenamento'),
+    ('Fontes');
+
+
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+AND table_type = 'BASE TABLE'
+ORDER BY table_name;
+
